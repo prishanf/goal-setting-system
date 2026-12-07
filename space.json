@@ -1,0 +1,9 @@
+{
+  "description": "A goal-setting and tracking app implementing a five-horizon system (year, quarter, month, week, day) for setting goals, breaking them down, tracking daily habits, and reviewing progress.",
+  "entry": "client/dist/index.html",
+  "managedCronJobs": [],
+  "name": "Goal Setting System",
+  "platformVersion": 31,
+  "runtime": "typescript",
+  "slug": "goal-setting-system"
+}
