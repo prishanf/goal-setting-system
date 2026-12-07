@@ -236,6 +236,34 @@ handlers were ported to plain HTTP endpoints in the Worker (same
 `POST {action, args}` to `/actions` contract). See
 `~/workspace/cloudflare-deploy/goal-setting-system/` for the port.
 
+## MCP server (live deployment)
+
+The Cloudflare port also exposes the goal data over MCP (Model Context
+Protocol) at `POST https://goals.prishanfernando.com/mcp` — Streamable
+HTTP, MCP 2025-03-26, JSON-RPC 2.0. The handler is `server/src/mcp.ts`
+in the port (with the Guide text in `server/src/guide.ts`); it is not
+part of this repo's Muse-hosted code.
+
+- Tools: 16, mirroring the Worker actions 1:1 (`get_state`, `add_goal`,
+  `update_goal`, `delete_goal`, `add_premortem`, `update_premortem`,
+  `delete_premortem`, `add_habit`, `update_habit`, `delete_habit`,
+  `check_in`, `clear_check_in`, `add_review`, `update_review`,
+  `delete_review`, `get_guide`).
+- Resource: `goal-system://guide` (the five-horizon write-up as Markdown).
+- Auth: every request must carry `Authorization: Bearer <token>`. The
+  token is the `MCP_TOKEN` Worker secret, set with the Cloudflare API
+  (`PUT /accounts/{account}/workers/scripts/goal-setting-system/secrets`,
+  `{"name": "MCP_TOKEN", "text": "<token>", "type": "secret_text"}`).
+  No token or a wrong token returns HTTP 401. The token is never written
+  to a file or committed anywhere.
+- Rotation: generate a new strong random token (e.g.
+  `openssl rand -hex 32`) and re-set the `MCP_TOKEN` secret the same way;
+  the old token stops working immediately. No redeploy is needed —
+  secrets are read at request time. Hand the new token to the agent's
+  owner directly, never in a file or a commit.
+- The MCP endpoint does not change `POST /actions` or the web UI — the
+  app keeps working exactly as before.
+
 ## If something breaks
 
 - `relation does not exist`: migrations have not run against that
